@@ -1,0 +1,44 @@
+SITIO DE ÓRDENES DE TRABAJO — SERVIDOR LINUX
+
+Requisitos
+- Linux con systemd (por ejemplo, Ubuntu Server o Debian).
+- Node.js 24 con el módulo integrado node:sqlite.
+- Acceso sudo durante la instalación.
+
+Instalación como servicio
+1. Copia los archivos de esta carpeta al servidor Linux.
+2. Desde esa carpeta ejecuta:
+   chmod +x instalar-linux.sh
+   sudo ./instalar-linux.sh
+3. En el mismo servidor abre http://127.0.0.1:3030
+
+El instalador instala la aplicación en /opt/ordenes-trabajo y registra
+ordenes-trabajo.service para iniciar con Linux y reiniciarse ante una falla.
+La base SQLite queda en /var/lib/ordenes-trabajo/ordenes-trabajo.sqlite.
+El servidor asigna automáticamente el siguiente número OT al guardar una orden.
+Los archivos CSV/Excel descargables se generan desde los registros de la base.
+
+Comandos del servicio
+  sudo systemctl status ordenes-trabajo
+  sudo systemctl restart ordenes-trabajo
+  sudo journalctl -u ordenes-trabajo -f
+
+El servicio escucha solo en localhost por defecto. Para usarlo desde otros
+equipos, coloca un proxy inverso con HTTPS delante del puerto 3030 o cambia
+HOST en /etc/systemd/system/ordenes-trabajo.service a 0.0.0.0 y configura
+el firewall del servidor según la red de destino.
+
+Respaldo
+Detén el servicio antes de copiar la base para incluir sus datos pendientes:
+  sudo systemctl stop ordenes-trabajo
+  sudo cp /var/lib/ordenes-trabajo/ordenes-trabajo.sqlite /ruta/de/respaldo/
+  sudo systemctl start ordenes-trabajo
+
+Después de actualizar server.js o ordenes-trabajo.html, vuelve a ejecutar el
+instalador y reinicia el servicio:
+  sudo ./instalar-linux.sh
+  sudo systemctl restart ordenes-trabajo
+
+Inicio manual en Linux
+  chmod +x Iniciar-ordenes.sh
+  ./Iniciar-ordenes.sh
